@@ -1,0 +1,89 @@
+  HEAT PUMP OR BOILER? A Running-Cost Calculator for a Derry Home
+  Group 9, EEE131. Written by the program (menu option 6).
+
+  INPUTS                                         (Table I low to high)
+  ------------------------------------------------------------------------
+   1  Yearly heat demand H          10000.00 kWh      (7000 to 14000)
+   2  Base temperature T_bal           15.50 C        (13.5 to 17.5)
+   3  Boiler efficiency, oil & gas      0.85          (0.80 to 0.90)
+   4  Electricity price                34.15 p/kWh    (20 to 50)
+   5  Gas price                         8.83 p/kWh    (7 to 10)
+   6  Heating oil price                98.90 p/litre  (68 to 125)
+  Fixed: weather data/temp_hourly.csv (PVGIS typical year, Derry);
+         kerosene 10.35 kWh/litre; heat pump COP 3.32 / 4.12 / 4.99 at
+         -7 / 2 / 7 C outdoors with 35 C flow, and x 0.82 with 55 C flow.
+
+  RESULTS FOR ONE TYPICAL YEAR
+  ------------------------------------------------------------------------
+  Weather      8760 hours; mean outdoor temperature 9.02 C
+  Heat demand  10000 kWh; 2418.6 degree days below 15.5 C; UA 0.1723 kW/K
+               peak 3.30 kW at 04:00 on 09/01 (-3.65 C)
+
+  Boiler (efficiency 0.85)        Fuel bought            Cost per year
+  Oil boiler                      1136.7 litres          GBP  1124.18
+  Gas boiler                     11764.7 kWh             GBP  1038.82
+
+  Heat pump                      SPF  Electricity  Cost per    Saving per year
+                                        (kWh)     year (GBP)  vs oil   vs gas
+  35 C flow, datasheet COP       4.60    2175.2      742.84   381.34   295.98
+  55 C flow, datasheet x 0.82    3.77    2652.7      905.91   218.28   132.92
+  Real UK homes, median H2       2.94    3401.4     1161.56   -37.38  -122.74
+  Real UK homes, median H4       2.80    3571.4     1219.64   -95.46  -180.82
+  (a negative saving means the heat pump costs more)
+
+  Break-even electricity price: the heat pump costs the same as the
+  boiler when electricity costs this much (today 34.15 p/kWh)
+                                  against oil   against gas
+  35 C flow, datasheet COP          51.68 p       47.76 p
+  55 C flow, datasheet x 0.82       42.38 p       39.16 p
+  Real UK homes, median H2          33.05 p       30.54 p
+  Real UK homes, median H4          31.48 p       29.09 p
+  SPF the heat pump needs to match today's prices: 3.04 against oil,
+  3.29 against gas (real UK homes: 2.94 H2, 2.80 H4).
+
+  Cheapest with the datasheet COP (35 C flow):  heat pump
+  Cheapest with the SPF of real UK homes (H2):  gas      
+
+  CHECKS (Table II)
+  ------------------------------------------------------------------------
+  C1  Datasheet match                PASS
+      COP 3.32 / 4.12 / 4.99 at -7 / 2 / 7 C (datasheet 3.32 / 4.12 / 4.99)
+  C2  Energy balance                 PASS
+      hours add up to 10000.0000 kWh (H = 10000); 0 hours below zero;
+      largest |e x COP - q| in any hour 3.3e-016 kWh
+  C3  Hand calculation               PASS
+      coldest day 28/02, mean -1.73 C: UA x 24 x (15.5 - (-1.73)) = 71.23 kWh
+      program 71.23 kWh heat, 18.83 kWh electricity; by hand 71.23 and 18.80
+  C4  Independent twin               MATLAB
+      matlab/twin_check.m redid the year from the final results/*.dat files
+  C5  Bounds and break-even          PASS
+      SPF 4.597 is between 3.32 and 4.99; at the break-even price the
+      heat pump and boiler costs differ by 3.3e-011 p (must be under 1 p)
+  C6  Climate plausibility           PASS
+      2418.6 degree days at base 15.5 C, +2.5% from MCS 2360 (limit 15%)
+  C7  Capacity                       PASS
+      peak demand 3.30 kW at -3.65 C; the heat pump gives 9.91 kW at -7 C
+  C8  Field comparison               INFO
+      model SPF 4.60 (35 C) and 3.77 (55 C); real UK homes 2.94 (H2), 2.80 (H4)
+      the model is 56% above H2: lab COPs, no on/off cycling, pumps or hot water
+
+  0 of the 6 PASS/FAIL checks failed.
+
+  SENSITIVITY STUDY: one input at a time at its Table I low and high value
+  ------------------------------------------------------------------------
+                                    Cost per year (GBP)             Cheapest with
+  Input changed           Value     Oil    Gas  HP 35C  HP real    model SPF  real SPF
+  Inputs as set now           -    1124   1039     743    1162    heat pump  gas      
+  Heat demand (kWh)     7000.00     787    727     520     813    heat pump  gas      
+  Heat demand (kWh)    14000.00    1574   1454    1040    1626    heat pump  gas      
+  Base temperature (C)    13.50    1124   1039     752    1162    heat pump  gas      
+  Base temperature (C)    17.50    1124   1039     737    1162    heat pump  gas      
+  Boiler efficiency        0.80    1194   1104     743    1162    heat pump  gas      
+  Boiler efficiency        0.90    1062    981     743    1162    heat pump  gas      
+  Electricity (p/kWh)     20.00    1124   1039     435     680    heat pump  heat pump
+  Electricity (p/kWh)     50.00    1124   1039    1088    1701    gas        gas      
+  Gas (p/kWh)              7.00    1124    824     743    1162    heat pump  gas      
+  Gas (p/kWh)             10.00    1124   1176     743    1162    heat pump  oil      
+  Oil (p/litre)           68.00     773   1039     743    1162    heat pump  oil      
+  Oil (p/litre)          125.00    1421   1039     743    1162    heat pump  gas      
+  HP 35C: datasheet COP, 35 C flow. HP real: SPF 2.94 of real UK homes (H2).
